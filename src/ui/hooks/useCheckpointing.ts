@@ -42,16 +42,15 @@ export function useCheckpointing(workingDir?: string) {
     return manager.current.restoreCheckpoint(checkpointId);
   }, []);
 
-  const getStatus = useCallback(() => {
-    return manager.current.getStatus();
+  const getState = useCallback(() => {
+    return manager.current.getState();
   }, []);
 
   return {
     initialize,
     saveCheckpoint,
     restoreCheckpoint,
-    getStatus,
+    getState,
     cleanupOldShadowRepos: GitCheckpointManager.cleanupOldShadowRepos,
-    DEFAULT_IGNORE_PATTERNS: GitCheckpointManager.DEFAULT_IGNORE_PATTERNS,
   };
 }

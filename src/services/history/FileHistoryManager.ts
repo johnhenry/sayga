@@ -381,4 +381,18 @@ export class FileHistoryManager {
 
     return cleaned;
   }
+
+  /**
+   * Get the session ID
+   */
+  getSessionId(): string {
+    return this.sessionId;
+  }
+
+  /**
+   * Get the history directory path
+   */
+  getHistoryDir(): string {
+    return this.historyDir;
+  }
 }

@@ -98,7 +98,7 @@ async function printMode(prompt: string, options: any): Promise<void> {
   const provider = options.provider || 'anthropic';
 
   // For Ollama, API key is optional
-  const apiKey = provider === 'ollama' ? undefined : await getApiKey();
+  const apiKey = provider === 'ollama' ? undefined : (await getApiKey()) ?? undefined;
 
   if (!apiKey && provider === 'anthropic') {
     console.error('Error: No API key found.');
@@ -159,7 +159,7 @@ async function interactiveMode(initialPrompt?: string, options?: any): Promise<v
   const provider = options?.provider || 'anthropic';
 
   // For Ollama, API key is optional
-  const apiKey = provider === 'ollama' ? undefined : await getApiKey();
+  const apiKey = provider === 'ollama' ? undefined : (await getApiKey()) ?? undefined;
 
   if (!apiKey && provider === 'anthropic') {
     console.error('Error: No API key found.');
