@@ -106,6 +106,17 @@ Strategic roadmap and implementation priorities.
 - Resource requirements and budget
 - Risk assessment and mitigation
 
+#### **[Executive Summary](./AI-CLI-SUMMARY.md)**
+Quick reference guide for decision makers.
+
+**Highlights:**
+- Key findings from competitive analysis
+- Top 5 strategic priorities
+- 12-month roadmap at a glance
+- Feature comparison matrix
+- Resource requirements
+- Quick wins and next steps
+
 ---
 
 ## Documentation Organization
@@ -160,3 +171,4 @@ When contributing to documentation:
 | Check dependencies | [Library Dependencies](./LIBRARY-DEPENDENCIES.md) |
 | Compare with competitors | [AI CLI Comparison](./AI-CLI-COMPARISON.md) |
 | View improvement roadmap | [Improvement Plan](./IMPROVEMENT-PLAN.md) |
+| Read executive summary | [Executive Summary](./AI-CLI-SUMMARY.md) |
