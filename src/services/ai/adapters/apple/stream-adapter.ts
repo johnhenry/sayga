@@ -11,10 +11,9 @@ import { generateMessageId as genMessageId } from '../../../../utils/id.js';
  * Apple streams text incrementally, so we convert to Anthropic's event format
  */
 export async function* convertStreamToAnthropicEvents(
-  stream: AsyncIterable<{ content: string; done?: boolean }>,
+  stream: AsyncIterable<string>,
   model: string
 ) {
-  let previousText = '';
   let messageStarted = false;
   let contentBlockStarted = false;
   const messageId = generateMessageId();
@@ -42,7 +41,7 @@ export async function* convertStreamToAnthropicEvents(
     }
 
     // Content block start (when first text arrives)
-    if (!contentBlockStarted && chunk.content) {
+    if (!contentBlockStarted && chunk) {
       yield {
         type: 'content_block_start',
         index: 0,
@@ -55,51 +54,44 @@ export async function* convertStreamToAnthropicEvents(
     }
 
     // Content block delta (incremental text)
-    if (chunk.content) {
-      const currentText = chunk.content;
-      const delta = currentText.substring(previousText.length);
-
-      if (delta) {
-        yield {
-          type: 'content_block_delta',
-          index: 0,
-          delta: {
-            type: 'text_delta',
-            text: delta,
-          },
-        };
-        previousText = currentText;
-      }
-    }
-
-    // Final message (when done: true)
-    if (chunk.done) {
-      // Content block stop (for text)
-      if (contentBlockStarted) {
-        yield {
-          type: 'content_block_stop',
-          index: 0,
-        };
-      }
-
-      // Message delta (stop reason + usage)
+    // Note: Apple Foundation Models streams plain strings (tokens/words)
+    if (chunk) {
       yield {
-        type: 'message_delta',
+        type: 'content_block_delta',
+        index: 0,
         delta: {
-          stop_reason: 'end_turn',
-          stop_sequence: null,
+          type: 'text_delta',
+          text: chunk,
         },
-        usage: {
-          output_tokens: 0,
-        },
-      };
-
-      // Message stop
-      yield {
-        type: 'message_stop',
       };
     }
   }
+
+  // After stream completes, send final events
+  // Content block stop (for text)
+  if (contentBlockStarted) {
+    yield {
+      type: 'content_block_stop',
+      index: 0,
+    };
+  }
+
+  // Message delta (stop reason + usage)
+  yield {
+    type: 'message_delta',
+    delta: {
+      stop_reason: 'end_turn',
+      stop_sequence: null,
+    },
+    usage: {
+      output_tokens: 0,
+    },
+  };
+
+  // Message stop
+  yield {
+    type: 'message_stop',
+  };
 }
 
 /**
