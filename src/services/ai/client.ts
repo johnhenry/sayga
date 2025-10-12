@@ -1,6 +1,5 @@
 import Anthropic from '@anthropic-ai/sdk';
-import type { MessageCreateParams, Message, MessageParam } from '@anthropic-ai/sdk/resources/messages';
-import type { Tool } from '@anthropic-ai/sdk/resources';
+import type { MessageCreateParams, Message, MessageParam, Tool } from '@anthropic-ai/sdk/resources/messages';
 import { errorHandler } from '../errors/index.js';
 import { DEFAULT_MAX_TOKENS, DEFAULT_MODEL } from './constants.js';
 import type { AIProvider } from './providers/types.js';
