@@ -33,10 +33,11 @@ export function useThinking() {
 
   const buildThinkingParams = useCallback((
     config: ThinkingConfig,
+    messages: Array<{ role: string; content: any }>,
     prompt: string,
     model: string
   ) => {
-    return ThinkingManager.buildThinkingParams(config, prompt, model);
+    return ThinkingManager.buildThinkingParams(config, messages, prompt, model);
   }, []);
 
   const getRainbowColors = useCallback(() => {

@@ -15,9 +15,12 @@ export function convertToOllamaRequest(params: MessageCreateParams): ChatRequest
 
   // 1. Handle system prompt - convert to system message role
   if (params.system) {
+    const systemContent = typeof params.system === 'string' 
+      ? params.system 
+      : params.system.map(block => block.type === 'text' ? block.text : '').join('\n');
     messages.push({
       role: 'system',
-      content: params.system,
+      content: systemContent,
     });
   }
 

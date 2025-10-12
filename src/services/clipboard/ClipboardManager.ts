@@ -238,6 +238,7 @@ export class PasteDetector {
     if (input.includes('\x1b[200~')) {
       this.isPasting = true;
       pasteStarted = true;
+      // eslint-disable-next-line no-control-regex
       cleanInput = cleanInput.replace(/\x1b\[200~/g, '');
     }
 
@@ -245,6 +246,7 @@ export class PasteDetector {
     if (input.includes('\x1b[201~')) {
       this.isPasting = false;
       pasteEnded = true;
+      // eslint-disable-next-line no-control-regex
       cleanInput = cleanInput.replace(/\x1b\[201~/g, '');
     }
 

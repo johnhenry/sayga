@@ -20,8 +20,8 @@ export interface ThinkingBlock {
 }
 
 export class ThinkingManager {
-  private static readonly ULTRATHINK_BUDGET = 31999;
-  private static readonly API_THINKING_BUDGET = 1024;
+  public static readonly ULTRATHINK_BUDGET = 31999;
+  public static readonly API_THINKING_BUDGET = 1024;
   private static readonly ULTRATHINK_PATTERN = /\bultrathink\b/gi;
 
   /**

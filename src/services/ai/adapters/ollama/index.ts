@@ -32,8 +32,8 @@ export class OllamaAdapter {
     // Convert Anthropic params to Ollama request
     const ollamaRequest = convertToOllamaRequest(params);
 
-    // Call Ollama API
-    const ollamaResponse = await this.client.chat(ollamaRequest);
+    // Call Ollama API (non-streaming)
+    const ollamaResponse = await this.client.chat({ ...ollamaRequest, stream: false });
 
     // Convert Ollama response back to Anthropic format
     return convertToAnthropicMessage(ollamaResponse, params.model);
@@ -48,7 +48,7 @@ export class OllamaAdapter {
     const ollamaRequest = convertToOllamaRequest({ ...params, stream: true });
 
     // Call Ollama streaming API
-    const stream = await this.client.chat(ollamaRequest);
+    const stream = await this.client.chat({ ...ollamaRequest, stream: true });
 
     // Convert Ollama stream to Anthropic events
     yield* convertStreamToAnthropicEvents(stream, params.model);

@@ -166,6 +166,7 @@ export class TextCursor {
   // Word navigation
 
   nextWord(): TextCursor {
+    // eslint-disable-next-line @typescript-eslint/no-this-alias
     let cursor: TextCursor = this;
     while (cursor.isOverWordChar() && !cursor.isAtEnd()) {
       cursor = cursor.right();
@@ -177,6 +178,7 @@ export class TextCursor {
   }
 
   prevWord(): TextCursor {
+    // eslint-disable-next-line @typescript-eslint/no-this-alias
     let cursor: TextCursor = this;
     if (!cursor.left().isOverWordChar()) {
       cursor = cursor.left();
