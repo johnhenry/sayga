@@ -85,7 +85,7 @@ sayga mcp add github "npx -y @modelcontextprotocol/server-github"
 ### 🚀 Key Differentiators
 
 - **UltraThink Mode** - 31,999 token thinking budget for deep reasoning
-- **Multi-Provider** - Anthropic + Ollama support with unified API
+- **Multi-Provider** - Anthropic + Ollama + Apple Foundation Models support with unified API
 - **Prompt Caching** - ~90% token savings on repeated contexts
 - **Git Checkpointing** - Shadow repos for state management
 

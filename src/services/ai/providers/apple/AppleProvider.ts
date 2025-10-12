@@ -102,7 +102,7 @@ export class AppleProvider implements AIProvider {
 
     try {
       // Try to import the package
-      const appleModels = await import('apple-foundation-models');
+      const appleModels = await import('apple-foundation-models') as any;
       const model = appleModels.SystemLanguageModel.default;
       
       if (!model.isAvailable) {

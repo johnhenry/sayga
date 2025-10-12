@@ -66,14 +66,14 @@ export class AppleAdapter {
 
     // Dynamically import apple-foundation-models
     try {
-      this.appleModels = await import('apple-foundation-models');
+      this.appleModels = await import('apple-foundation-models') as any;
     } catch (error) {
       throw new Error(
         'Apple Foundation Models not available. This package is only supported on macOS.'
       );
     }
 
-    const model = this.appleModels.SystemLanguageModel.default;
+    const model = this.appleModels!.SystemLanguageModel.default;
     
     if (!model.isAvailable) {
       throw new Error(
@@ -83,15 +83,15 @@ export class AppleAdapter {
 
     // Create session with optional instructions
     if (instructions) {
-      const instructionsObj = new this.appleModels.Instructions(instructions);
-      this.session = new this.appleModels.LanguageModelSession(
+      const instructionsObj = new this.appleModels!.Instructions(instructions);
+      this.session = new this.appleModels!.LanguageModelSession(
         model,
         undefined, // guardrails (use default)
         [], // tools
         instructionsObj
       );
     } else {
-      this.session = new this.appleModels.LanguageModelSession(model);
+      this.session = new this.appleModels!.LanguageModelSession(model);
     }
 
     return this.session;
@@ -138,7 +138,7 @@ export class AppleAdapter {
    */
   async isAvailable(): Promise<boolean> {
     try {
-      const appleModels = await import('apple-foundation-models');
+      const appleModels = await import('apple-foundation-models') as any;
       const model = appleModels.SystemLanguageModel.default;
       return model.isAvailable;
     } catch (error) {
@@ -152,9 +152,9 @@ export class AppleAdapter {
   async getModel(): Promise<AppleSystemLanguageModel | null> {
     try {
       if (!this.appleModels) {
-        this.appleModels = await import('apple-foundation-models');
+        this.appleModels = await import('apple-foundation-models') as any;
       }
-      return this.appleModels.SystemLanguageModel.default;
+      return this.appleModels!.SystemLanguageModel.default;
     } catch (error) {
       return null;
     }

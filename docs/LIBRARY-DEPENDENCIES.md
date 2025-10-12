@@ -4,16 +4,23 @@ Complete reference of external libraries and native modules used in Sayga.
 
 ## Summary
 
-Sayga uses **25 external libraries** + **11 native Node.js modules**.
+Sayga uses **26 external libraries** + **1 optional library** (macOS only) + **11 native Node.js modules**.
 
 ## External Libraries
 
-### AI/API Services (2)
+### AI/API Services (3)
 
 | Library | Version | Purpose | Usage |
 |---------|---------|---------|-------|
 | `@anthropic-ai/sdk` | Latest | Claude AI SDK | Core AI functionality, API communication, authentication |
 | `axios` | ^1.x | HTTP client | All HTTP/HTTPS communication with AI services |
+| `ollama` | ^0.6.0 | Ollama local models | Local AI model communication |
+
+### Optional AI Providers (1)
+
+| Library | Version | Purpose | Usage | Platform |
+|---------|---------|---------|-------|----------|
+| `apple-foundation-models` | ^0.0.0 | Apple Foundation Models | On-device AI using Apple's Foundation Models framework | macOS 15.0+ only |
 
 ### UI/Terminal Libraries (4)
 
