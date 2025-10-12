@@ -78,7 +78,6 @@ const classToColor: Record<string, string> = {
  */
 function htmlToAnsi(html: string): string {
   let result = '';
-  let currentColor = '';
 
   // Simple HTML parser for highlight.js output
   const spanRegex = /<span class="([^"]+)">([^<]*)<\/span>/g;

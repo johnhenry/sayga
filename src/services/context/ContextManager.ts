@@ -297,25 +297,23 @@ export class ContextManager {
   /**
    * Auto-include related files for a given file
    */
-  autoIncludeRelated(filePath: string, readFileFn: (path: string) => Promise<string>): Promise<number> {
-    return new Promise(async (resolve) => {
-      const related = this.getRelatedFiles(filePath);
-      let added = 0;
+  async autoIncludeRelated(filePath: string, readFileFn: (path: string) => Promise<string>): Promise<number> {
+    const related = this.getRelatedFiles(filePath);
+    let added = 0;
 
-      for (const relPath of related) {
-        if (!this.files.has(relPath)) {
-          try {
-            const content = await readFileFn(relPath);
-            this.addFile(relPath, content);
-            added++;
-          } catch {
-            // File not readable, skip
-          }
+    for (const relPath of related) {
+      if (!this.files.has(relPath)) {
+        try {
+          const content = await readFileFn(relPath);
+          this.addFile(relPath, content);
+          added++;
+        } catch {
+          // File not readable, skip
         }
       }
+    }
 
-      resolve(added);
-    });
+    return added;
   }
 
   /**

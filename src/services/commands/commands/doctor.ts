@@ -63,6 +63,7 @@ export const doctorCommand: SlashCommand = {
 
 function checkGitRepo(): boolean {
   try {
+    // eslint-disable-next-line @typescript-eslint/no-var-requires
     const { execSync } = require('node:child_process');
     execSync('git rev-parse --git-dir', { stdio: 'ignore' });
     return true;

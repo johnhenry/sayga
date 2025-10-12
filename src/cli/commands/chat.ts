@@ -22,7 +22,7 @@ async function readStdin(): Promise<string> {
 /**
  * Process system prompt template with environment variables
  */
-async function processSystemPrompt(template: Function, model: string): Promise<string> {
+async function processSystemPrompt(template: () => string, model: string): Promise<string> {
   const cwd = process.cwd();
 
   // Check if current directory is a git repo
@@ -54,7 +54,7 @@ async function processSystemPrompt(template: Function, model: string): Promise<s
 
   // Determine model display name and ID
   let modelName = 'Sonnet 4.5';
-  let modelId = model;
+  const modelId = model;
   if (model.includes('opus')) {
     modelName = 'Opus 4';
   } else if (model.includes('haiku')) {
