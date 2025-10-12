@@ -7,7 +7,7 @@ import type { SlashCommand } from '../types.js';
 export const providerCommand: SlashCommand = {
   name: 'provider',
   description: 'Switch between AI providers or view current provider',
-  usage: '/provider [anthropic|ollama] [--host <url>]',
+  usage: '/provider [anthropic|ollama|apple] [--host <url>]',
 
   async execute(args: string[], context: any) {
     const providerName = args[0]?.toLowerCase();
@@ -19,15 +19,15 @@ export const providerCommand: SlashCommand = {
 
       return {
         success: true,
-        message: `Current provider: ${currentProvider}\nCurrent model: ${modelInfo}\n\nAvailable providers:\n  • anthropic - Anthropic Claude API (requires API key)\n  • ollama - Local Ollama models (requires Ollama running)\n\nUsage: /provider <provider-name>`,
+        message: `Current provider: ${currentProvider}\nCurrent model: ${modelInfo}\n\nAvailable providers:\n  • anthropic - Anthropic Claude API (requires API key)\n  • ollama - Local Ollama models (requires Ollama running)\n  • apple - Apple Foundation Models (requires macOS 15.0+)\n\nUsage: /provider <provider-name>`,
       };
     }
 
     // Validate provider name
-    if (providerName !== 'anthropic' && providerName !== 'ollama') {
+    if (providerName !== 'anthropic' && providerName !== 'ollama' && providerName !== 'apple') {
       return {
         success: false,
-        message: `Invalid provider: ${providerName}\n\nAvailable providers: anthropic, ollama`,
+        message: `Invalid provider: ${providerName}\n\nAvailable providers: anthropic, ollama, apple`,
       };
     }
 
@@ -35,8 +35,39 @@ export const providerCommand: SlashCommand = {
     try {
       const { AnthropicProvider } = await import('../../../services/ai/providers/anthropic/AnthropicProvider.js');
       const { OllamaProvider } = await import('../../../services/ai/providers/ollama/OllamaProvider.js');
+      const { AppleProvider } = await import('../../../services/ai/providers/apple/AppleProvider.js');
 
-      if (providerName === 'ollama') {
+      if (providerName === 'apple') {
+        const provider = new AppleProvider();
+
+        // Check if Apple Foundation Models is available
+        const isAvailable = await provider.isAvailable();
+        if (!isAvailable) {
+          const health = await provider.healthCheck();
+          return {
+            success: false,
+            message: `Cannot use Apple Foundation Models provider:\n\n${health.error}\n\n${health.details?.hint || ''}`,
+          };
+        }
+
+        context.aiClient?.setProvider(provider);
+
+        // Update UI state if setters are available
+        if (context.setCurrentProvider) {
+          context.setCurrentProvider('apple');
+        }
+
+        // List available models
+        const models = await provider.listModels();
+        const modelList = models.length > 0
+          ? `\n\nAvailable models:\n${models.map(m => `  • ${m.id}`).join('\n')}`
+          : '';
+
+        return {
+          success: true,
+          message: `Switched to Apple Foundation Models provider${modelList}\n\nUse /model <name> to select a model.`,
+        };
+      } else if (providerName === 'ollama') {
         // Extract --host flag if provided
         const hostIndex = args.indexOf('--host');
         const host = hostIndex !== -1 && args[hostIndex + 1]

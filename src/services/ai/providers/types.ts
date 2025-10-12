@@ -14,7 +14,7 @@ import type {
 export interface ModelInfo {
   id: string;                  // Unique model identifier
   name: string;                // Display name
-  provider: string;            // 'anthropic' | 'ollama'
+  provider: string;            // 'anthropic' | 'ollama' | 'apple'
   contextWindow?: number;      // Maximum context size
   maxTokens?: number;          // Maximum output tokens
   capabilities?: {
