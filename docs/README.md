@@ -81,6 +81,31 @@ External libraries and native modules used in Sayga.
 - Why each library is used
 - Installation command
 
+### Strategic Documentation
+
+#### **[AI CLI Comparison](./AI-CLI-COMPARISON.md)**
+Comprehensive competitive analysis and market positioning.
+
+**Topics:**
+- Feature comparison matrix (Sayga vs Aider vs Gemini CLI vs OpenAI Codex vs OpenCode)
+- Architecture analysis
+- Documentation quality comparison
+- Unique features and differentiators
+- Strategic recommendations
+- Market positioning
+
+#### **[Improvement Plan](./IMPROVEMENT-PLAN.md)**
+Strategic roadmap and implementation priorities.
+
+**Contents:**
+- Current state assessment
+- SWOT analysis
+- Prioritized improvement roadmap (Q1-Q4 2025)
+- Detailed implementation plan
+- Success metrics and KPIs
+- Resource requirements and budget
+- Risk assessment and mitigation
+
 ---
 
 ## Documentation Organization
@@ -99,6 +124,12 @@ External libraries and native modules used in Sayga.
 - Advanced usage patterns
 - Development guide
 - Library documentation
+
+### Strategic Docs (~40KB total)
+- Competitive analysis vs other AI CLIs
+- Market positioning and differentiation
+- Strategic improvement roadmap
+- Implementation priorities Q1-Q4 2025
 
 ---
 
@@ -127,3 +158,5 @@ When contributing to documentation:
 | Use advanced features | [Advanced Usage](./ADVANCED-USAGE.md) |
 | Contribute code | [Development](./DEVELOPMENT.md) |
 | Check dependencies | [Library Dependencies](./LIBRARY-DEPENDENCIES.md) |
+| Compare with competitors | [AI CLI Comparison](./AI-CLI-COMPARISON.md) |
+| View improvement roadmap | [Improvement Plan](./IMPROVEMENT-PLAN.md) |

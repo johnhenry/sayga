@@ -109,6 +109,11 @@ sayga mcp add github "npx -y @modelcontextprotocol/server-github"
 - **[Development](./docs/DEVELOPMENT.md)** - Contributing guide
 - **[Library Dependencies](./docs/LIBRARY-DEPENDENCIES.md)** - External libraries
 
+### Strategic Docs
+
+- **[AI CLI Comparison](./docs/AI-CLI-COMPARISON.md)** - Comprehensive analysis vs competitors (Aider, Gemini CLI, OpenAI Codex, OpenCode)
+- **[Improvement Plan](./docs/IMPROVEMENT-PLAN.md)** - Strategic roadmap and development priorities
+
 ---
 
 ## Overview
