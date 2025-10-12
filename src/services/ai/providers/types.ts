@@ -77,4 +77,10 @@ export interface AIProvider {
    * Comprehensive health check
    */
   healthCheck(): Promise<HealthCheckResult>;
+
+  /**
+   * Get the default model for this provider
+   * Returns null if no default model is available
+   */
+  getDefaultModel(): Promise<string | null>;
 }

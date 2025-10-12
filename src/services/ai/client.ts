@@ -5,11 +5,16 @@ import { DEFAULT_MAX_TOKENS, DEFAULT_MODEL } from './constants.js';
 import type { AIProvider } from './providers/types.js';
 import { AnthropicProvider } from './providers/anthropic/AnthropicProvider.js';
 import { OllamaProvider } from './providers/ollama/OllamaProvider.js';
+import { AppleProvider } from './providers/apple/AppleProvider.js';
 
+/**
+ * Legacy options interface for backward compatibility
+ * @deprecated Use AIClient(provider) constructor instead
+ */
 export interface AIClientOptions {
   apiKey?: string;
   baseURL?: string;
-  provider?: 'anthropic' | 'ollama';
+  provider?: 'anthropic' | 'ollama' | 'apple';
   ollamaHost?: string;
 }
 
@@ -33,23 +38,35 @@ export class AIClient {
   private provider: AIProvider;
   private toolExecutor?: ToolExecutor;
 
-  constructor(options: AIClientOptions) {
-    // Initialize provider based on options
-    const providerType = options.provider || 'anthropic';
-
-    if (providerType === 'ollama') {
-      this.provider = new OllamaProvider({
-        host: options.ollamaHost,
-      });
+  /**
+   * Create an AI client
+   * @param providerOrOptions - Either an AIProvider instance (preferred) or legacy AIClientOptions
+   */
+  constructor(providerOrOptions: AIProvider | AIClientOptions) {
+    // New way: pass provider directly
+    if ('sendMessage' in providerOrOptions && 'streamMessage' in providerOrOptions) {
+      this.provider = providerOrOptions as AIProvider;
     } else {
-      // Default to Anthropic
-      if (!options.apiKey) {
-        throw new Error('API key is required for Anthropic provider');
+      // Legacy way: construct provider from options (backward compatibility)
+      const options = providerOrOptions as AIClientOptions;
+      const providerType = options.provider || 'anthropic';
+
+      if (providerType === 'ollama') {
+        this.provider = new OllamaProvider({
+          host: options.ollamaHost,
+        });
+      } else if (providerType === 'apple') {
+        this.provider = new AppleProvider();
+      } else {
+        // Default to Anthropic
+        if (!options.apiKey) {
+          throw new Error('API key is required for Anthropic provider');
+        }
+        this.provider = new AnthropicProvider({
+          apiKey: options.apiKey,
+          baseURL: options.baseURL,
+        });
       }
-      this.provider = new AnthropicProvider({
-        apiKey: options.apiKey,
-        baseURL: options.baseURL,
-      });
     }
   }
 
@@ -61,17 +78,10 @@ export class AIClient {
   }
 
   /**
-   * Get current provider instance (for advanced use cases)
+   * Get current provider instance (for direct provider access)
    */
   getProvider(): AIProvider {
     return this.provider;
-  }
-
-  /**
-   * Switch to a different provider
-   */
-  setProvider(provider: AIProvider): void {
-    this.provider = provider;
   }
 
   /**

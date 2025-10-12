@@ -57,21 +57,17 @@ export async function* convertStreamToAnthropicEvents(
     }
 
     // Content block delta (incremental text)
+    // Note: Ollama sends per-token deltas, not cumulative text
     if (chunk.message.content) {
-      const currentText = chunk.message.content;
-      const delta = currentText.substring(previousText.length);
-
-      if (delta) {
-        yield {
-          type: 'content_block_delta',
-          index: 0,
-          delta: {
-            type: 'text_delta',
-            text: delta,
-          },
-        };
-        previousText = currentText;
-      }
+      yield {
+        type: 'content_block_delta',
+        index: 0,
+        delta: {
+          type: 'text_delta',
+          text: chunk.message.content,
+        },
+      };
+      previousText += chunk.message.content;
     }
 
     // Handle tool calls

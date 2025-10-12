@@ -100,7 +100,7 @@ export function createProgram(): Command {
     )
     .option(
       '--provider <provider>',
-      'AI provider to use: "anthropic" (default) or "ollama"',
+      'AI provider to use: "anthropic" (default), "ollama", or "apple"',
       'anthropic'
     )
     .option(

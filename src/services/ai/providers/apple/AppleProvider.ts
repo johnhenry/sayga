@@ -136,6 +136,14 @@ export class AppleProvider implements AIProvider {
   }
 
   /**
+   * Get default model - returns the Apple Foundation Model
+   */
+  async getDefaultModel(): Promise<string | null> {
+    const available = await this.isAvailable();
+    return available ? 'apple-foundation-model' : null;
+  }
+
+  /**
    * Clean up resources
    */
   async cleanup(): Promise<void> {

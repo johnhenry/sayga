@@ -9,6 +9,11 @@ import TextInput from 'ink-text-input';
 import { platform, release } from 'node:os';
 import { execSync } from 'node:child_process';
 import { AIClient } from '../services/ai/client.js';
+import type { AIProvider } from '../services/ai/providers/types.js';
+import { AnthropicProvider } from '../services/ai/providers/anthropic/AnthropicProvider.js';
+import { OllamaProvider } from '../services/ai/providers/ollama/OllamaProvider.js';
+import { AppleProvider } from '../services/ai/providers/apple/AppleProvider.js';
+import { switchProvider } from '../services/ai/providers/utils.js';
 import { HistoryManager } from '../services/history/manager.js';
 import { SlashCommandHandler } from '../services/commands/SlashCommandHandler.js';
 import { FileManager } from '../services/filesystem/FileManager.js';
@@ -227,7 +232,7 @@ export const Chat: FC<ChatProps> = ({ initialPrompt, apiKey, model, baseURL, sys
   const [cumulativeOutputTokens, setCumulativeOutputTokens] = useState(0);
 
   // Current provider and model tracking
-  const [currentProvider, setCurrentProvider] = useState(provider || 'anthropic');
+  const [currentProvider, setCurrentProvider] = useState<AIProvider | null>(null);
   const [currentModel, setCurrentModel] = useState(model);
 
   // Helper function to format model display
@@ -307,12 +312,29 @@ export const Chat: FC<ChatProps> = ({ initialPrompt, apiKey, model, baseURL, sys
   // Initialize services
   useEffect(() => {
     const initializeServices = async () => {
-      clientRef.current = new AIClient({
-        apiKey,
-        baseURL,
-        provider: provider || 'anthropic',
-        ollamaHost
-      });
+      // Initialize provider based on CLI options
+      let initialProvider: AIProvider;
+      const providerType = provider || 'anthropic';
+
+      if (providerType === 'ollama') {
+        initialProvider = new OllamaProvider({ host: ollamaHost });
+      } else if (providerType === 'apple') {
+        initialProvider = new AppleProvider();
+      } else {
+        // Default to Anthropic
+        if (!apiKey) {
+          throw new Error('API key is required for Anthropic provider');
+        }
+        initialProvider = new AnthropicProvider({
+          apiKey,
+          baseURL,
+        });
+      }
+
+      setCurrentProvider(initialProvider);
+
+      // Initialize AIClient with the provider
+      clientRef.current = new AIClient(initialProvider);
       historyRef.current = new HistoryManager();
 
       // Initialize slash command system
@@ -815,23 +837,57 @@ export const Chat: FC<ChatProps> = ({ initialPrompt, apiKey, model, baseURL, sys
         addMessage,
         currentInput: text,
         setInput,
+        aiClient: clientRef.current,
         commandHandler: commandHandlerRef.current,
         fileManager: fileManagerRef.current,
         sessionManager: sessionManagerRef.current,
         contextManager: contextManagerRef.current,
         commandHistory: commandHistory,
-        // Provider/model state setters for dynamic UI updates
-        setCurrentProvider,
+        model: currentModel,
+        baseURL: baseURL,
+        // Provider management
+        currentProvider,
+        setCurrentProvider: async (newProvider: AIProvider) => {
+          const switched = await switchProvider(currentProvider, newProvider);
+          setCurrentProvider(switched);
+          // Recreate AIClient with new provider
+          if (clientRef.current && toolManagerRef.current) {
+            const newClient = new AIClient(switched);
+            // Re-setup tool executor
+            const toolManager = toolManagerRef.current;
+            newClient.setToolExecutor({
+              execute: async (name: string, input: Record<string, any>) => {
+                const context: ToolExecutionContext = {
+                  cwd: process.cwd(),
+                  addMessage: (msg) => {
+                    addMessage(msg);
+                  },
+                };
+                return await toolManager.executeTool(name, input, context);
+              },
+            });
+            clientRef.current = newClient;
+          }
+        },
         setCurrentModel,
       };
 
       try {
         const result = await commandHandlerRef.current.execute(text, context);
 
+        // Show error message if command failed
         if (!result.success && result.error) {
           addMessage({
             role: 'system',
             content: `Error: ${result.error}`,
+          });
+        }
+
+        // Show success message if provided
+        if (result.success && result.message) {
+          addMessage({
+            role: 'system',
+            content: result.message,
           });
         }
 
@@ -1078,7 +1134,7 @@ export const Chat: FC<ChatProps> = ({ initialPrompt, apiKey, model, baseURL, sys
         systemPrompt = customSystemPrompt;
       } else if (SYSTEM_PROMPT_TEMPLATE) {
         // Use default system prompt template
-        systemPrompt = await processSystemPrompt(SYSTEM_PROMPT_TEMPLATE, model);
+        systemPrompt = await processSystemPrompt(SYSTEM_PROMPT_TEMPLATE, currentModel);
       }
 
       // Append additional system prompt if provided
@@ -1087,7 +1143,7 @@ export const Chat: FC<ChatProps> = ({ initialPrompt, apiKey, model, baseURL, sys
       }
 
       // Stream response with tool support
-      for await (const chunk of clientRef.current!.streamWithTools(apiMessages, tools, model, systemPrompt, {
+      for await (const chunk of clientRef.current!.streamWithTools(apiMessages, tools, currentModel, systemPrompt, {
         onToolUse: (toolName, toolInput) => {
           // Store tool input for later reference (e.g., for showing diffs)
           currentToolInputRef.current = toolInput;
@@ -1301,7 +1357,7 @@ export const Chat: FC<ChatProps> = ({ initialPrompt, apiKey, model, baseURL, sys
             <Text dimColor> v{VERSION}</Text>
           </Text>
           <Text dimColor>
-            {formatModelDisplay(currentProvider, currentModel)} · {truncateApiKey(apiKey || '')}
+            {formatModelDisplay(currentProvider?.name || 'unknown', currentModel)} · {truncateApiKey(apiKey || '')}
           </Text>
           <Text dimColor>{cwd}</Text>
         </Box>
@@ -1486,7 +1542,7 @@ export const Chat: FC<ChatProps> = ({ initialPrompt, apiKey, model, baseURL, sys
           return (
             <Box>
               <Text dimColor>
-                Model: <Text color="cyan">{formatModelDisplay(currentProvider, currentModel)}</Text>
+                Model: <Text color="cyan">{formatModelDisplay(currentProvider?.name || 'unknown', currentModel)}</Text>
                 {' | '}
                 Tokens: <Text color="green">{totalTokens.toLocaleString()}</Text>
                 {' '}(<Text color="blue">{cumulativeInputTokens.toLocaleString()}</Text> in / <Text color="magenta">{cumulativeOutputTokens.toLocaleString()}</Text> out)

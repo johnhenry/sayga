@@ -130,6 +130,14 @@ export class OllamaProvider implements AIProvider {
   }
 
   /**
+   * Get default model - returns the first available model or null
+   */
+  async getDefaultModel(): Promise<string | null> {
+    const models = await this.listModels();
+    return models.length > 0 ? models[0].id : null;
+  }
+
+  /**
    * Estimate context window based on parameter size
    * This is a rough heuristic
    */
