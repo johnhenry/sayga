@@ -2,6 +2,10 @@
  * Slash command system types
  */
 
+import type { AIClient } from '../ai/client.js';
+import type { AIProvider } from '../ai/providers/types.js';
+import type { SlashCommandHandler } from './SlashCommandHandler.js';
+
 export interface CommandContext {
   messages: Array<{ role: string; content: string }>;
   setMessages: (messages: Array<{ role: string; content: string }>) => void;
@@ -11,8 +15,14 @@ export interface CommandContext {
   sessionManager?: any;
   contextManager?: any;
   fileManager?: any;
-  // Provider/model state setters for dynamic UI updates
-  setCurrentProvider?: (provider: string) => void;
+  aiClient?: AIClient;
+  commandHandler?: SlashCommandHandler;
+  commandHistory?: any;
+  model?: string;
+  baseURL?: string;
+  // Provider management (new architecture)
+  currentProvider?: AIProvider | null;
+  setCurrentProvider?: (provider: AIProvider) => Promise<void>;
   setCurrentModel?: (model: string) => void;
 }
 

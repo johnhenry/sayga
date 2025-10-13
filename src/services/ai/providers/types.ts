@@ -14,7 +14,7 @@ import type {
 export interface ModelInfo {
   id: string;                  // Unique model identifier
   name: string;                // Display name
-  provider: string;            // 'anthropic' | 'ollama'
+  provider: string;            // 'anthropic' | 'ollama' | 'apple'
   contextWindow?: number;      // Maximum context size
   maxTokens?: number;          // Maximum output tokens
   capabilities?: {
@@ -77,4 +77,10 @@ export interface AIProvider {
    * Comprehensive health check
    */
   healthCheck(): Promise<HealthCheckResult>;
+
+  /**
+   * Get the default model for this provider
+   * Returns null if no default model is available
+   */
+  getDefaultModel(): Promise<string | null>;
 }

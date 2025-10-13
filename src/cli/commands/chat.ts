@@ -97,8 +97,8 @@ async function printMode(prompt: string, options: any): Promise<void> {
   // Determine provider from options
   const provider = options.provider || 'anthropic';
 
-  // For Ollama, API key is optional
-  const apiKey = provider === 'ollama' ? undefined : (await getApiKey()) ?? undefined;
+  // For Ollama and Apple, API key is optional
+  const apiKey = (provider === 'ollama' || provider === 'apple') ? undefined : (await getApiKey()) ?? undefined;
 
   if (!apiKey && provider === 'anthropic') {
     console.error('Error: No API key found.');
@@ -106,12 +106,53 @@ async function printMode(prompt: string, options: any): Promise<void> {
     process.exit(1);
   }
 
-  const client = new AIClient({
-    apiKey,
-    baseURL: config.baseUrl,
-    provider: provider as 'anthropic' | 'ollama',
-    ollamaHost: options.ollamaHost
-  });
+  // Set default model based on provider if not explicitly provided
+  let model = config.model;
+  if (!options?.model) {
+    // Import the appropriate provider to get default model
+    if (provider === 'apple') {
+      const { AppleProvider } = await import('../../services/ai/providers/apple/AppleProvider.js');
+      const appleProvider = new AppleProvider();
+      const defaultModel = await appleProvider.getDefaultModel();
+      if (!defaultModel) {
+        console.error('Error: Apple Foundation Models is not available on this system.');
+        console.error('Requires macOS 15.0+ with Apple Intelligence enabled.');
+        process.exit(1);
+      }
+      model = defaultModel;
+    } else if (provider === 'ollama') {
+      const { OllamaProvider } = await import('../../services/ai/providers/ollama/OllamaProvider.js');
+      const ollamaProvider = new OllamaProvider({ host: options.ollamaHost });
+      const defaultModel = await ollamaProvider.getDefaultModel();
+      if (!defaultModel) {
+        console.error('Error: No Ollama models found.');
+        console.error('Make sure Ollama is running and you have models installed:');
+        console.error('  ollama serve');
+        console.error('  ollama pull llama3.2');
+        process.exit(1);
+      }
+      model = defaultModel;
+    }
+    // For anthropic, use config.model default which is already set
+  }
+
+  // Create provider instance directly
+  let providerInstance;
+  if (provider === 'apple') {
+    const { AppleProvider } = await import('../../services/ai/providers/apple/AppleProvider.js');
+    providerInstance = new AppleProvider();
+  } else if (provider === 'ollama') {
+    const { OllamaProvider } = await import('../../services/ai/providers/ollama/OllamaProvider.js');
+    providerInstance = new OllamaProvider({ host: options.ollamaHost });
+  } else {
+    const { AnthropicProvider } = await import('../../services/ai/providers/anthropic/AnthropicProvider.js');
+    providerInstance = new AnthropicProvider({
+      apiKey: apiKey!,
+      baseURL: config.baseUrl,
+    });
+  }
+
+  const client = new AIClient(providerInstance);
   const history = new HistoryManager();
 
   try {
@@ -130,7 +171,7 @@ async function printMode(prompt: string, options: any): Promise<void> {
       systemPrompt = config.systemPrompt;
     } else if (SYSTEM_PROMPT_TEMPLATE) {
       // Use default system prompt template with CLAUDE.md loading
-      systemPrompt = await processSystemPrompt(SYSTEM_PROMPT_TEMPLATE, config.model);
+      systemPrompt = await processSystemPrompt(SYSTEM_PROMPT_TEMPLATE, model);
     }
 
     // Append additional system prompt if provided
@@ -139,7 +180,7 @@ async function printMode(prompt: string, options: any): Promise<void> {
     }
 
     // Stream the response
-    for await (const chunk of client.streamPrompt(prompt, config.model, systemPrompt)) {
+    for await (const chunk of client.streamPrompt(prompt, model, systemPrompt)) {
       process.stdout.write(chunk);
     }
     process.stdout.write('\n');
@@ -158,13 +199,43 @@ async function interactiveMode(initialPrompt?: string, options?: any): Promise<v
   // Determine provider from options
   const provider = options?.provider || 'anthropic';
 
-  // For Ollama, API key is optional
-  const apiKey = provider === 'ollama' ? undefined : (await getApiKey()) ?? undefined;
+  // For Ollama and Apple, API key is optional
+  const apiKey = (provider === 'ollama' || provider === 'apple') ? undefined : (await getApiKey()) ?? undefined;
 
   if (!apiKey && provider === 'anthropic') {
     console.error('Error: No API key found.');
     console.error('Set ANTHROPIC_API_KEY environment variable or run: sayga setup-token');
     process.exit(1);
+  }
+
+  // Set default model based on provider if not explicitly provided
+  let model = config.model;
+  if (!options?.model) {
+    // Import the appropriate provider to get default model
+    if (provider === 'apple') {
+      const { AppleProvider } = await import('../../services/ai/providers/apple/AppleProvider.js');
+      const appleProvider = new AppleProvider();
+      const defaultModel = await appleProvider.getDefaultModel();
+      if (!defaultModel) {
+        console.error('Error: Apple Foundation Models is not available on this system.');
+        console.error('Requires macOS 15.0+ with Apple Intelligence enabled.');
+        process.exit(1);
+      }
+      model = defaultModel;
+    } else if (provider === 'ollama') {
+      const { OllamaProvider } = await import('../../services/ai/providers/ollama/OllamaProvider.js');
+      const ollamaProvider = new OllamaProvider({ host: options?.ollamaHost });
+      const defaultModel = await ollamaProvider.getDefaultModel();
+      if (!defaultModel) {
+        console.error('Error: No Ollama models found.');
+        console.error('Make sure Ollama is running and you have models installed:');
+        console.error('  ollama serve');
+        console.error('  ollama pull llama3.2');
+        process.exit(1);
+      }
+      model = defaultModel;
+    }
+    // For anthropic, use config.model default which is already set
   }
 
   // Dynamic import for Ink and React
@@ -177,11 +248,11 @@ async function interactiveMode(initialPrompt?: string, options?: any): Promise<v
     React.createElement(Chat, {
       initialPrompt,
       apiKey,
-      model: config.model,
+      model,
       baseURL: config.baseUrl,
       systemPrompt: config.systemPrompt,
       appendSystemPrompt: config.appendSystemPrompt,
-      provider: provider as 'anthropic' | 'ollama',
+      provider: provider as 'anthropic' | 'ollama' | 'apple',
       ollamaHost: options?.ollamaHost,
     })
   );

@@ -122,4 +122,11 @@ export class AnthropicProvider implements AIProvider {
       };
     }
   }
+
+  /**
+   * Get default model - returns the current default Sonnet model
+   */
+  async getDefaultModel(): Promise<string | null> {
+    return 'claude-sonnet-4-5-20250929';
+  }
 }
