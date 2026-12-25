@@ -40,6 +40,14 @@ Feature implementation status and roadmap.
 - 📋 Roadmap and future plans
 - Known issues and limitations
 
+#### **[Comparison with other CLIs](./COMPARISON.md)**
+How Sayga compares with opencode, Codex CLI, Gemini CLI and Aider, read on 2026-12-24.
+
+**Contents:**
+- Features, code structure and documentation
+- Where Sayga stands today
+- Improvement plan
+
 #### **[Configuration](./CONFIGURATION.md)**
 Settings, environment variables, and configuration options.
 
